@@ -63,6 +63,7 @@ These ship with the agent runtime and do not count toward the skill limit.
 | `supabase` | Conditional: Supabase chosen (Layers 3, 4, 8) | Schema, auth, RLS, and local CLI emulation patterns | 3 | `npx skills add supabase/agent-skills --skill supabase` |
 | `stripe-best-practices` | Conditional: payments in scope (Layers 2, 8) | Checkout, webhook verification, and sandbox testing | 3 | `npx skills add stripe/ai --skill stripe-best-practices` |
 | `designlang` | Optional: during recon after Section 6 vetting | Local design-token extractor outputting to `.tmp/recon/` (`references/recon.md`) | 1B | Local CLI extractor (`references/recon.md`; vet per Section 6) |
+| `last30days` | Optional: Pre-Spec Viability Triage / SaaS market & competitor discovery (keep `FROM_BROWSER=off`; keyless public sources only) | Live 30-day community signal (Reddit, HN, YouTube, GitHub, patents, jobs) for supporting & opposing evidence (`references/spec-and-convergence.md`) | Pre-0, 1A | `npx skills add mvanhorn/last30days-skill --skill last30days` |
 | `subagent-driven-development` | Conditional: T2 scale or Phase 3 with 3+ independent vertical slices | Execute independent planned slices via isolated subagents with review gates | 3 | `npx skills add obra/superpowers --skill subagent-driven-development` |
 
 ### 2e. Skill Count Rule
@@ -71,7 +72,7 @@ Keep at most 10 core skills and about 14 skills in total (built-in slash command
 ### 2f. Missing-Skill & Phase-Entry Planning Protocol — Never Improvise Alone
 1. **Check local installation:** Look in your loaded `<skills>` list and local skill directories (`.agents/skills/`, `.claude/skills/`, `~/.gemini/config/skills/`, `~/.claude/skills/`).
 2. **Stop and ask before bypassing:** If a skill required for the active phase or subphase (especially `design-taste-frontend` or `frontend-design` plus `impeccable` in Subphase 1B for UI projects, after Subphase 1A locks functional specs) is missing, **do not invent the design or workflow yourself**. Present the exact `npx skills add` command from Tables 2b–2d (append `-g` for global install) and ask the user whether to install it or explicitly approve skipping it.
-3. **Read before designing:** Once installed (or already present), call `read_file` on its `SKILL.md` and follow its workflow before authoring `PRODUCT.md`, `DESIGN.md`, or implementation code.
+3. **Read in full before designing:** Once installed (or already present), call `read_file` on its `SKILL.md` and required references **in full** (continuing bounded reads if truncated) before authoring `PRODUCT.md`, `DESIGN.md`, or implementation code. If a required file is missing or unreadable, stop and report the exact path rather than improvising its procedure.
 4. **Plan one phase or subphase at a time from its skills:** At the start of each phase or subphase (`1A`, `1B`, and `2` through `5`), read that step's required `SKILL.md` files first, then write its detailed execution plan in `task_plan.md`. Complete the step, record proof in `progress.md`, and stop at the checkpoint/boundary before planning the next step.
 
 ---
@@ -136,7 +137,7 @@ Install only the specific skill required for your chosen stack; avoid mass insta
 ## 6. Vetting Checklist for External Capabilities
 Before installing any new agent skill, package, or MCP server:
 1. **Provenance:** Verify official vendor backing or active, reputable open-source maintainers. Check open security issues.
-2. **Code Audit:** Inspect `SKILL.md` and associated scripts. Flag arbitrary network requests, file-upload handlers, `git add .`, writes outside the workspace, or MCP auto-approval settings.
+2. **Code Audit:** Inspect `SKILL.md`, hooks, and associated scripts. Flag arbitrary network requests, file-upload handlers, `git add .`, always-on `SessionStart` hooks (which run in unrelated projects or touch CWD `.env`), personal browser-cookie or Keychain harvesting, unconsented writes outside the workspace, or MCP auto-approval settings.
 3. **Execution Purity:** Reject skills that download instructions dynamically at runtime without pinning.
 4. **Pinning:** `npx`, `uvx`, `go install`, and Docker images must use exact pinned versions, never `@latest` or an untagged image. The exception is remote HTTP MCP servers (for example `context7`), which cannot be version-pinned. For those: use only the official vendor endpoint, put no keys in the committed workspace config, and restrict tools with `enabledTools`/`disabledTools` where possible.
 5. **License & Size:** Confirm OSI-compliant licensing; verify `SKILL.md` is concise (< 500 lines).

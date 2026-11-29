@@ -7,7 +7,7 @@ description: Runs the S.C.O.P.E. framework (Specification, Connections, Organiza
 
 This skill provides the end-to-end engineering protocol. Short, always-on rules live in the project's root `AGENTS.md` (the Constitution). If missing, generate it during Phase 0 from `templates/AGENTS.template.md`.
 
-Always read `references/skills-and-safety.md` and `references/stack-matrix.md` during Phase 0 and Subphase 1A (before drafting any plan or exiting plan mode), and read `references/spec-and-convergence.md` during Subphase 1A and Phase 3. At the entry of **every** phase and subphase (`1A`, `1B`, `2`–`5`), call `read_file` on that step's required skill `SKILL.md` files and reference files **before** writing its detailed plan, designing UI, or exiting plan mode:
+Always read `references/skills-and-safety.md` and `references/stack-matrix.md` during Phase 0 and Subphase 1A (before drafting any plan or exiting plan mode), and read `references/spec-and-convergence.md` during Subphase 1A and Phase 3. At the entry of **every** phase and subphase (`1A`, `1B`, `2`–`5`), call `read_file` on that step's required skill `SKILL.md` files and reference files **in full** (continue bounded reads if truncated; if missing or unreadable, stop and report the exact path—never improvise) **before** writing its detailed plan, designing UI, or exiting plan mode:
 - `references/stack-matrix.md`: The 12-layer stack, tier definitions (T0/T1/T2), and layer build standards.
 - `references/spec-and-convergence.md`: Optional pre-spec viability triage, ambiguity taxonomy & `[NEEDS CLARIFICATION]` rules, spec-quality checks, observable contract semantics, read-only consistency audit, and append-only convergence audit.
 - `references/skills-and-safety.md`: Built-in commands, skill & MCP inventory, platform packs, skill count rule, strict vetting checklist, and permission posture.
@@ -22,7 +22,7 @@ Always read `references/skills-and-safety.md` and `references/stack-matrix.md` d
 3. **Data-First**: Define schemas and contracts in `architecture/schemas.md` before writing executable code.
 4. **Never Skip Gates or Phase Checkpoints**: Gate 1 (Phase 1), Phase 2–4 Checkpoints, and Gate 2 (Phase 5) require stopping and obtaining explicit user confirmation before advancing.
 5. **No Hallucinated Business Logic or Silent Drift**: Never invent domain requirements or rewrite specs to excuse incomplete code. Ask bounded clarifying questions (`<= 5` per round), tag unresolved blockers inline as `[NEEDS CLARIFICATION: ...]`, and treat law docs—never ad-hoc code—as the source of intent.
-6. **Self-Annealing**: On failure, diagnose with root-cause debugging, patch, add a regression test, and update the SOP before moving forward. Three consecutive failures trigger the Three-Strike Breaker.
+6. **Self-Annealing**: On failure, record `Symptom → Root Cause → Fix + Regression Test → Prevention (SOP update)` in `progress.md` and the relevant SOP before moving forward. Three consecutive failures trigger the Three-Strike Breaker.
 
 ---
 

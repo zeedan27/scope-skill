@@ -9,7 +9,7 @@ Consult this reference during **Subphase 1A**, **Phase 3 Entry** (before writing
 Use this lightweight triage **only** when evaluating an unvalidated idea, comparing product bets, or deciding whether something is worth building before committing to full Phase 0 scaffolding. Skip directly to Subphase 1A when build intent is already established.
 
 Record a compact 4-part assessment in `findings.md` (no `src/` or `tools/` scaffolding until `go`):
-1. **Supporting & Opposing Evidence:** Gather concrete evidence both *for* and *against* the idea. Label uncited assumptions explicitly—assumptions are not established facts.
+1. **Supporting & Opposing Evidence:** Gather concrete evidence both *for* and *against* the idea. Label uncited assumptions explicitly—assumptions are not established facts. *(For SaaS or consumer product ideas, the optional `last30days` skill—`references/skills-and-safety.md`, Table 2d; keep `FROM_BROWSER=off`—can gather live 30-day Reddit, HN, YouTube, and GitHub signal alongside web search.)*
 2. **Problem & Cost of Inaction:** Define target users, the core problem, measurable success metrics, explicit non-goals, and the cost of doing nothing.
 3. **Concept Options:** Outline 2–3 concept-level approaches with rough appetite, key constraints, and trade-offs (defer implementation details to Subphase 1A/Phase 3).
 4. **Decision Verdict:**

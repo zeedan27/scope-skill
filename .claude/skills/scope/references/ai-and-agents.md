@@ -31,6 +31,7 @@ Enforce deterministic checks and fast classifier guardrails across all three bou
 3. **Model Output (Before Delivery):** Screen for leaked secrets, cross-tenant PII disclosure, and unauthorized commitments (pricing, refunds, legal guarantees).
 
 - **Rollout Discipline:** Deploy new semantic guardrails in `Warn` (audit/log) mode first to measure false positives before switching to `Block`. Use low-latency classifiers or deterministic regex/schema checks on synchronous user paths so guardrails do not time out.
+- **Absolute Confidence Floor & Honest Empty State:** For ranked search, recommendations, or LLM-generated shortlists/digests, enforce an absolute quality or corroboration floor instead of unconditionally filling `N` slots with weak matches. When nothing clears the bar, emit an honest empty state explaining why (or naming the closest weak signal).
 
 ---
 
