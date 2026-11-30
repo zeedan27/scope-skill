@@ -555,6 +555,8 @@ function checkAll() {
     "NEEDS CLARIFICATION",
     "Consistency Audit",
     "Convergence Audit",
+    "Per-Slice Doc Flush",
+    "Slice-Batch Checkpoint",
   ]) {
     if (!skillMd.includes(requiredMarker)) {
       fail(`SKILL.md: missing '${requiredMarker}' rule`);
@@ -562,6 +564,9 @@ function checkAll() {
   }
   if (!agentsMd.includes("Phase-Boundary Checkpoints")) {
     fail("templates/AGENTS.template.md: missing 'Phase-Boundary Checkpoints' rule");
+  }
+  if (!agentsMd.includes("Slice-Batch Checkpoints")) {
+    fail("templates/AGENTS.template.md: missing 'Slice-Batch Checkpoints' rule");
   }
   if (!agentsMd.includes("Convergence Audit")) {
     fail("templates/AGENTS.template.md: missing 'Convergence Audit' rule");
