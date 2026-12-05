@@ -29,7 +29,7 @@ If a skill or agent instruction conflicts with a higher level, prioritize the hi
 | Fact / Domain | Authoritative Document |
 |---|---|
 | Active cycle phases, checklist, task status | `task_plan.md` (prior cycles archived in `@architecture/archive/`) |
-| Research, constraints, Layer Decision Table | `findings.md` |
+| Research, constraints, Layer Decision Table, future-cycle Backlog | `findings.md` |
 | Execution log, error postmortems, test runs, proof | `progress.md` |
 | Data schemas, entity relations, roles, API specs | `@architecture/schemas.md` |
 | Architecture Decision Records (ADR log) | `@architecture/decisions.md` |
@@ -40,7 +40,7 @@ If a skill or agent instruction conflicts with a higher level, prioritize the hi
 Never maintain duplicate copies of any fact across files.
 
 ## Always
-- At the start of a session, new post-launch cycle, or after context compaction: read `task_plan.md`, `progress.md`, `findings.md` (including Deferred revisit triggers), `git status`, and `git log -5`; reconcile any committed/unlogged slice in `task_plan.md` and `progress.md` before writing new code. Start a fresh session at slice-batch or phase/cycle boundaries before context compacts, and isolate concurrent agent work on separate git branches or worktrees so two agents never edit the same file simultaneously.
+- At the start of a session, new post-launch cycle, or after context compaction: read `task_plan.md`, `progress.md`, `findings.md` (including Deferred revisit triggers and `## Backlog`), `git status`, and `git log -5`; reconcile any committed/unlogged slice in `task_plan.md` and `progress.md` before writing new code. Park out-of-scope ideas, non-urgent bugs, or tech debt discovered mid-build in `findings.md` (`## Backlog (Future Cycles)`) rather than adding scope creep or losing them when `task_plan.md` is archived. Start a fresh session at slice-batch or phase/cycle boundaries before context compacts, and isolate concurrent agent work on separate git branches or worktrees so two agents never edit the same file simultaneously.
 - Before planning any phase or `1A`/`1B` subphase (or calling `exit_plan_mode`), read that step's assigned `SKILL.md` files via `read_file` so the skills drive the plan; scope each `/plan` turn to a single phase or subphase.
 - Update the relevant SOP in `architecture/` before modifying business logic.
 - Flush `task_plan.md` (`[x]`), concise proof in `progress.md`, touched SOPs, and a git commit after **every** completed Phase 3 slice before starting the next; execute only `1–2` slices per batch and stop so the user can continue or switch to a fresh chat.

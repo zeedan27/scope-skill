@@ -63,7 +63,7 @@ Always read `references/skills-and-safety.md` and `references/stack-matrix.md` d
 
 *Greenfield & Brownfield/Migration init — if `AGENTS.md` and `architecture/schemas.md` already exist on an initialized repo, skip Phase 0 and jump directly to **🔄 Post-Launch Continuation (`Cycle N+1`)**. If the user asks whether an unvalidated idea is worth building before committing to scaffolding, run the Optional Pre-Spec Viability Triage (`go` / `needs-clarification` / `kill`) in `references/spec-and-convergence.md` (Section 1) first.*
 
-1. **Project Memory**: Create `task_plan.md` (phases, checklists), `findings.md` (research, constraints, Layer Decision Table), and `progress.md` (action log, test evidence). For existing non-S.C.O.P.E. repos or migrations, inspect code read-only first to reverse-populate `findings.md` (incumbent 12-layer state plus non-portable state: live DB data, user accounts, secrets, webhooks, DNS) and `architecture/schemas.md` without overwriting `.git` or valid configs.
+1. **Project Memory**: Create `task_plan.md` (phases, checklists), `findings.md` (research, constraints, Layer Decision Table, future-cycle Backlog), and `progress.md` (action log, test evidence). For existing non-S.C.O.P.E. repos or migrations, inspect code read-only first to reverse-populate `findings.md` (incumbent 12-layer state plus non-portable state: live DB data, user accounts, secrets, webhooks, DNS) and `architecture/schemas.md` without overwriting `.git` or valid configs.
 2. **Law Documents**: Initialize `architecture/schemas.md`, `architecture/decisions.md` (ADR log), and `architecture/maintenance.md`.
 3. **Constitution**: Copy `templates/AGENTS.template.md` to project root as `AGENTS.md` (no frontmatter). If using Claude Code, symlink `CLAUDE.md` to `AGENTS.md`.
 4. **Hygiene**: Initialize git (`git init`). Ensure `.gitignore` excludes `.env*` (except `.env.example`), `.tmp/`, `node_modules/`, and `.worktrees/`. Create `.env.example` with variable names only.
@@ -132,7 +132,7 @@ For each vertical feature slice:
 
 **Slice-Batch Checkpoint (Context Guardrail)**: Although Phase 3 plans all slices upfront in `task_plan.md`, execute only **1–2 slices per turn/batch** (`1` slice if heavy/UI; never marathon a large backlog in one session). After flushing and committing the batch, **stop**, report completed vs. next remaining slice(s) from `task_plan.md`, and let the user continue or open a fresh chat with accurate docs on disk. *(If `subagent-driven-development` dispatches slices in isolated subagents, still flush `task_plan.md`, `progress.md`, and commit after each merged slice.)*
 
-7. **Pre-Checkpoint Convergence Audit (Append-Only)**: After planned slices pass tests and before stopping at the Phase 3 Checkpoint, run the **Convergence Audit** (`references/spec-and-convergence.md`, Section 5) comparing the live codebase against `AGENTS.md`, `findings.md`, `architecture/schemas.md`, `PRODUCT.md`/`DESIGN.md`, and `task_plan.md` (`missing`, `partial`, `contradicts`, `unrequested`). Leave `task_plan.md` unchanged if converged; otherwise append `### Phase 3 Convergence Slices` to `task_plan.md` and complete them via the Vertical Slice Workflow (if discoveries require changing locked intent, stop for user approval and update law docs first).
+7. **Pre-Checkpoint Convergence Audit (Append-Only)**: After planned slices pass tests and before stopping at the Phase 3 Checkpoint, run the **Convergence Audit** (`references/spec-and-convergence.md`, Section 5) comparing the live codebase against `AGENTS.md`, `findings.md`, `architecture/schemas.md`, `PRODUCT.md`/`DESIGN.md`, and `task_plan.md` (`missing`, `partial`, `contradicts`, `unrequested`). Park any out-of-scope ideas, non-urgent bugs, or tech debt discovered mid-build in `findings.md` under `## Backlog (Future Cycles)` (`ID | Type | Item | Priority/Trigger | Track A/B/C`) instead of coding scope creep or losing them when `task_plan.md` archives. Leave `task_plan.md` unchanged if converged; otherwise append `### Phase 3 Convergence Slices` to `task_plan.md` and complete them via the Vertical Slice Workflow (if discoveries require changing locked intent, stop for user approval and update law docs first).
 
 **Phase 3 Checkpoint — Stop**: Once all planned and convergence slices pass and `Converged` is logged in `progress.md`, stop and obtain user confirmation before reading Phase 4 skills and planning Phase 4.
 
@@ -196,7 +196,7 @@ Use this path whenever `AGENTS.md` and `architecture/schemas.md` already exist. 
 
 ### 1. Context Sync & Cycle Rollover (Mandatory Entry)
 1. **Sync State**: Read `AGENTS.md`, `findings.md`, `architecture/schemas.md`, `PRODUCT.md`/`DESIGN.md` (if UI), `task_plan.md`, `progress.md`, and `git log -5`.
-2. **Check Revisit Triggers**: Review every `Deferred` layer in `findings.md`; promote any triggered layer into the new cycle's scope.
+2. **Check Revisit Triggers & Backlog**: Review every `Deferred` layer and `## Backlog (Future Cycles)` item in `findings.md` (or GitHub Issues on larger team repos); promote triggered or selected items into the new cycle's scope.
 3. **Archive Completed Cycles**: When starting a new cycle after Phase 5, move the finished `task_plan.md` checklist and verbose prior-cycle logs from `progress.md` into `architecture/archive/cycle-<NN>.md`, keep a concise milestone summary in `progress.md`, and reset `task_plan.md` and `AGENTS.md` (`Current Cycle & Phase`) for `Cycle <N+1>`. Evergreen law docs (`AGENTS.md`, `findings.md`, `architecture/*`, `PRODUCT.md`, `DESIGN.md`) are updated in place—never duplicated.
 
 ### 2. Continuation Track Router
@@ -212,7 +212,7 @@ Use this path whenever `AGENTS.md` and `architecture/schemas.md` already exist. 
 ```plaintext
 ├── AGENTS.md              # Project Constitution (concise, always-on)
 ├── task_plan.md           # Active cycle phases, goals, checklists, task state
-├── findings.md            # Research notes, Layer Decision Table, threat model
+├── findings.md            # Research notes, Layer Decision Table, threat model, future-cycle Backlog
 ├── progress.md            # Activity log, test runs, verification evidence
 ├── PRODUCT.md / DESIGN.md # Product brief and visual tokens (single source of truth)
 ├── .env / .env.example    # Local secrets (ignored) / Template names (committed)
