@@ -78,8 +78,8 @@ Audit the live codebase (`src/`, `tools/`, `tests/`, migrations) against `AGENTS
 
 ### Gap Classification
 - `missing`: Unbuilt requirement, constrained field, RLS policy, threat mitigation, contract guarantee, or UI screen.
-- `partial`: Happy path exists, but boundary validation, error/empty states, or edge-case behavior are incomplete.
-- `contradicts`: Implementation violates `AGENTS.md` (always `CRITICAL`), `architecture/schemas.md`, `DESIGN.md`, or locked business rules.
+- `partial`: Happy path exists, but boundary validation, error/empty states, edge-case behavior, or visual-slot fidelity are incomplete (classify plain text-only card grids or static placeholders where `DESIGN.md` or the direction contract promised live product UI, interactive diagrams, or dealt interactive/motion moments as `partial`/`missing`, never as passing).
+- `contradicts`: Implementation violates `AGENTS.md` (always `CRITICAL`), `architecture/schemas.md`, `DESIGN.md`, or locked business rules—including raw internal engineering/spec jargon (internal route patterns like _/drop/[token]_, policy predicates like `Block > Allow`, internal TTLs, or security/schema jargon) leaking into public Persuade/marketing headlines or primary CTAs instead of staying in Privacy, Terms, or Docs.
 - `unrequested`: Unapproved behavior or scope creep outside the locked blueprint.
 
 ### Append-Only Resolution
