@@ -5,22 +5,20 @@
 
 ---
 
-## 🎯 What is the SCOPE Framework?
+## What is the SCOPE Framework?
 
 Modern AI agents and vibecoders build fast, but speed without structure leads to hallucinated business logic, leaky abstractions, missing tests, and brittle deployments.
 
 The **S.C.O.P.E. Framework** turns probabilistic LLMs into reliable, deterministic software pilots through a structured 5-phase engineering protocol:
 
-```
-  ┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐     ┌──────────────┐     ┌─────────────────┐
-  │ S:Specification │ ──> │  C:Connections  │ ──> │ O:Organization  │ ──> │   P:Polish   │ ──> │   E:Execution   │
-  │ (1A Spec/1B UI) │     │ (Auth & Links)  │     │ (3-Layer Build) │     │ (UI & Perf)  │     │ (Gated Release) │
-  └─────────────────┘     └─────────────────┘     └─────────────────┘     └──────────────┘     └─────────────────┘
-           │                                                                                             │
-        Gate 1: Blueprint Approval                                                                   Gate 2: Production Gate
-           ▲                                                                                             │
-           └─────── Cycle N+1: Track A Delta Feature · Track B Fast-Path Anneal · Track C Refinement ────┘
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/scope-protocol-dark.svg" />
+    <img src="docs/assets/scope-protocol-light.svg" alt="S.C.O.P.E. Engineering Protocol and Cycle N+1 Continuation Loop" width="961" />
+  </picture>
+</p>
+
+> *Greenfield projects start at Phase 0 and advance through **Gate 1 (Blueprint)** and **Gate 2 (Production)**; initialized repositories (`AGENTS.md` + `architecture/schemas.md`) skip Phase 0 and route into **Cycle N+1** via Track A (Delta), Track B (Anneal), or Track C (Refine).*
 
 ### The 5 Phases:
 1. **Specification** *(formerly Blueprint)*: Runs in two sequential subphases — **Subphase 1A** (optional `go`/`needs-clarification`/`kill` viability triage when validating an idea, `/grill-me` functional discovery with bounded `[NEEDS CLARIFICATION]` ambiguity scan & spec-quality check, brownfield/migration onboarding via `Sample-and-Expand` spec mining & `Reconstructed` ADRs if existing code lacks `AGENTS.md`, T0/T1/T2 tiering, SSR vs. SPA rendering choice, 12-layer stack evaluation, runtime AI guardrails + portable path/URL containment if applicable, and data-first schemas + T1+ observable contract semantics) followed once locked by **Subphase 1B** *(UI projects)* (selecting 1 Primary Visual-World Owner per surface from the Design Skill Index, passing the Visual Vibe Gate with an approved visual preview, and locking `PRODUCT.md`, `DESIGN.md`, and screen specs). **Gate 1 Hard Halt.**
@@ -37,7 +35,7 @@ Once v1 ships (`AGENTS.md` + `architecture/schemas.md` exist), `/scope` skips Ph
 
 ---
 
-## 🚀 One-Command Installation
+## One-Command Installation
 
 ### Via `npx skills` (Universal)
 ```bash
@@ -51,7 +49,7 @@ agy plugin install https://github.com/zeedan27/scope-skill.git
 
 ---
 
-## 💻 Manual Installation
+## Manual Installation
 
 ### Global Installation (User Level)
 
@@ -104,7 +102,7 @@ cp -r /path/to/scope-skill/skills/scope .claude/skills/
 
 ---
 
-## 🕹️ Usage Guide
+## Usage Guide
 
 ### Triggering via Slash Command
 Simply type:
@@ -126,7 +124,7 @@ Because `SKILL.md` includes trigger-optimized frontmatter, your agent will also 
 
 ---
 
-## 📂 Skill Architecture & Progressive Disclosure
+## Skill Architecture & Progressive Disclosure
 
 The `scope` skill uses a token-efficient architecture designed for progressive disclosure:
 
@@ -152,5 +150,5 @@ Run `node scripts/skill-tools.mjs sync` to sync the three skill copies and `node
 
 ---
 
-## 📄 License
+## License
 MIT License. Free to use, adapt, and distribute for personal and commercial projects.
