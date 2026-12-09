@@ -11,6 +11,7 @@ Consult these reference standards whenever Layers 8, 9, 10, or 11 are marked Req
 - **Core Security Invariant:** Never emit `public` or `s-maxage` on endpoints inspecting `Authorization` headers, session tokens, or private cookies.
 - **Header Variation (`Vary`):** Specify only `Accept-Encoding` on public endpoints. Setting `Vary: Cookie` or `Vary: User-Agent` drops cache hit ratios drastically.
 - **Edge Cache Keys:** Normalize incoming query parameters at the CDN edge (strip marketing tokens like `utm_*`, `fbclid`, `gclid`).
+- **Unkeyed Header Cache-Poisoning Guard:** Strip or include `X-Forwarded-Host` and `X-Forwarded-Scheme` in the CDN/proxy cache key so unkeyed header reflections cannot poison shared cache entries (run cache-poisoning probes only on isolated staging or unique cache-buster query keys `?__cb=<hex>`).
 - **Tag-Based Invalidation:** Apply cache tags (`Cache-Tag`, `Surrogate-Key`) and purge targeted tags upon mutations rather than flushing entire zones.
 
 ---
@@ -51,10 +52,13 @@ Consult these reference standards whenever Layers 8, 9, 10, or 11 are marked Req
 
 ---
 
-## 5. HTTP Security Headers & Transport Hardening
-Apply these response headers and transport rules across static hosts (`_headers`/CDN rules) and SSR/API servers:
+## 5. HTTP Security Headers, Transport & Web Perimeter Hardening
+Apply these response headers and perimeter rules across static hosts (`_headers`/CDN rules) and SSR/API servers:
 - **HTTPS & MIME Sniffing:** Redirect plain HTTP to HTTPS and set `X-Content-Type-Options: nosniff`.
-- **Clickjacking (`CSP` / `X-Frame-Options`):** Set `Content-Security-Policy: frame-ancestors 'none'` (or `'self'` plus explicit allowed embed origins) paired with `X-Frame-Options: DENY` or `SAMEORIGIN`.
+- **Clickjacking & CSP (`CSP` / `X-Frame-Options`):** Set `Content-Security-Policy: frame-ancestors 'none'` (or `'self'` plus explicit allowed embed origins) paired with `X-Frame-Options: DENY` or `SAMEORIGIN`, plus `object-src 'none'` and `base-uri 'self'`. Flag `script-src 'unsafe-eval'` **independently** (cryptographic nonces/hashes neutralize `'unsafe-inline'` only, never `'unsafe-eval'`), and require Subresource Integrity (`integrity="sha384-..." crossorigin="anonymous"`) on third-party CDN scripts.
 - **HSTS (`Strict-Transport-Security`):** Start with a conservative `max-age` (e.g., `max-age=2592000`); add `includeSubDomains` and `preload` (`max-age=31536000`) only when HTTPS is permanent across every subdomain. *Migration warning:* HSTS locks browsers into HTTPS until `max-age` expires—disable HSTS and let `max-age` lapse before moving any domain or subdomain off HTTPS.
 - **`Permissions-Policy`:** Explicitly disable unused sensitive browser APIs (e.g., `camera=(), microphone=(), geolocation=(), payment=()`).
 - **Cookie Attributes:** Enforce `HttpOnly; Secure; SameSite=Lax` (or `Strict`) on all authentication and session cookies.
+- **Edge Artifact & SBOM Exposure Block:** Confirm direct paths (`/.git/HEAD` and `/.git/config`—not merely `403` on `/.git/`—plus `/.env`, `/.npmrc`, `/.yarnrc.yml`, `/package-lock.json`, `/pnpm-lock.yaml`, `/docker-compose.yml`, and production `.js.map` source maps unless deliberately public) return `404` or `403`.
+- **CORS & Fail-Closed Error Surface:** Never reflect arbitrary `Origin` headers alongside `Access-Control-Allow-Credentials: true` on authenticated routes; verify unknown API/page routes (e.g., `/api/__probe_404`) return minimal structured errors without leaking ORM, SQL, or filesystem stack traces.
+- **Bot & AI Crawler Verification:** Declare explicit crawler rules in `robots.txt` (and `llms.txt` / `/.well-known/security.txt` where applicable), and never trust spoofable `User-Agent` headers (`GPTBot`, `ClaudeBot`, `Googlebot`) for WAF or auth exemptions—verify via Forward-Confirmed Reverse DNS (`FCrDNS`), published IP CIDRs, or RFC 9421 cryptographic signatures.

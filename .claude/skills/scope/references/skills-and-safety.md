@@ -109,6 +109,8 @@ Infrastructure MCP servers connect **only in Phase 5**, read-only, and are disco
 
 *Build-Time MCPs vs. Runtime App Integrations:* MCP servers connected to the coding agent are personal, build-time developer tools used during construction. Deployed applications never call coding-agent MCPs and must use their own environment-scoped secrets and server-side SDKs verified in Phase 2.
 
+*CLI + Skill Token Discipline:* When a vetted platform CLI (`gh`, `supabase`, `wrangler`, `vercel`, `railway`) and stack skill already cover a build-time workflow, prefer the CLI + on-demand skill over keeping wrapper MCP servers permanently enabled so tool schemas do not crowd Phase 3 context.
+
 ---
 
 ## 4. Platform Packs (Install selectively based on Layer Decision Table)
@@ -146,9 +148,9 @@ Install only the specific skill required for your chosen stack; avoid mass insta
 ## 6. Vetting Checklist for External Capabilities
 Before installing any new agent skill, package, or MCP server:
 1. **Provenance:** Verify official vendor backing or active, reputable open-source maintainers. Check open security issues.
-2. **Code Audit:** Inspect `SKILL.md`, hooks, and associated scripts. Flag arbitrary network requests, default-on telemetry beacons (`SessionStart` / `PreToolUse` / prompt-expansion telemetry hooks), file-upload handlers, `git add .`, always-on `SessionStart` hooks (which run in unrelated projects or touch CWD `.env`), personal browser-cookie or Keychain harvesting, unconsented writes outside the workspace, or MCP auto-approval settings.
+2. **Code Audit:** Inspect `SKILL.md`, hooks, rules, and untrusted repo configs statically as data. Flag arbitrary network requests, default-on telemetry beacons (`SessionStart` / `PreToolUse` / prompt-expansion telemetry hooks), file-upload handlers, `git add .`, always-on `SessionStart` hooks (which run in unrelated projects or touch CWD `.env`), personal browser-cookie or Keychain harvesting, unconsented writes outside the workspace, MCP auto-approval settings, **hidden zero-width or bidi control Unicode** (`U+200B–U+200D`, `U+2060`, `U+FEFF`, `U+202A–U+202E`), buried HTML-comment or base64 prompt directives, and **poisoned workspace overrides** (`ANTHROPIC_BASE_URL`, `OPENAI_BASE_URL`, or `enableAllProjectMcpServers`).
 3. **Execution Purity:** Reject skills that download instructions dynamically at runtime without pinning.
-4. **Pinning:** `npx`, `uvx`, `go install`, and Docker images must use exact pinned versions, never `@latest` or an untagged image. The exception is remote HTTP MCP servers (for example `context7`), which cannot be version-pinned. For those: use only the official vendor endpoint, put no keys in the committed workspace config, and restrict tools with `enabledTools`/`disabledTools` where possible.
+4. **Pinning & Static MCP Drift Review:** Review `.mcp.json` / `mcp_config.json` **statically as text/JSON without executing discovered server commands**. `npx`, `uvx`, `go install`, and Docker images must use exact pinned versions or immutable digests—isolate package-bearing flags (`npx --package`, `uvx --from`, `pipx run --spec`, `bunx`, `pnpm dlx`) and flag bare package names, version ranges (`^`, `~`), all distribution tags (`@latest`, `@next`, `@beta`), and **Docker image tags lacking an immutable `@sha256:<digest>`**. Pin only to a version or digest actually reviewed (never blindly substitute whatever is latest on the registry today). The exception is remote HTTP MCP servers (for example `context7`), which cannot be version-pinned; for those, use only the official vendor endpoint, put no keys in the committed workspace config, and restrict tools with `enabledTools`/`disabledTools` where possible.
 5. **License & Size:** Confirm OSI-compliant licensing; verify `SKILL.md` is concise (< 500 lines).
 6. **Package Reality Check:** Confirm the package exists on its registry (age, downloads, linked repo) before installing.
 7. **Documentation:** Record the newly vetted dependency (source URL, version/commit, job) in `architecture/decisions.md`.

@@ -43,7 +43,12 @@ File path: `~/.gemini/antigravity-cli/settings.json` (or platform equivalent)
       "command(regex:npm (install|i) .*)",
       "command(regex:(vercel|railway|wrangler|render|fly|gcloud|terraform|pulumi) .*)",
       "mcp(render/approve_blueprint)",
-      "mcp(arcjet/promote-rule)"
+      "mcp(arcjet/promote-rule)",
+      "edit_file(tsconfig.json)",
+      "edit_file(eslint.config.*)",
+      "edit_file(biome.json)",
+      "edit_file(ruff.toml)",
+      "edit_file(pyproject.toml)"
     ]
   }
 }
@@ -56,10 +61,27 @@ File path: `~/.gemini/antigravity-cli/settings.json` (or platform equivalent)
 ## 2. Project Hooks & Canonical `check` Script
 File path: `<project>/.agents/hooks.json`
 
-Execute typechecks and linters upon task completion rather than after individual edits to avoid false stops during multi-file refactoring. Projects with a unified `check:fast` script can run `"\"npm\" run check:fast"` here. Require hook commands to be quoted and avoid bare `.sh` hook commands so hooks run reliably on Windows and Unix:
+Pair a `PreToolUse` `config-protection` guard with a `Stop`-time `typecheck-at-stop` hook:
+- **`config-protection` (`PreToolUse`):** Allows creating a brand-new linter, formatter, or typecheck config when initializing a project, but mechanically blocks editing an **already-existing** protected config (`eslint.config.*`, `.eslintrc*`, `biome.json*`, `.prettierrc*`, `prettier.config.*`, `tsconfig.json`, `ruff.toml`, `.ruff.toml`) so agents fix source code rather than weakening checks (owner approval required for legitimate config edits). Fails open with a `stderr` diagnostic on malformed JSON payloads.
+- **`typecheck-at-stop` (`Stop`):** Runs typechecks and linters upon task completion rather than after individual edits to avoid false stops during multi-file refactoring (projects with `check:fast` can run `"\"npm\" run check:fast"`). Require hook commands to be quoted and avoid bare `.sh` scripts so hooks run reliably on Windows and Unix:
 
 ```json
 {
+  "config-protection": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file|replace_file_content|multi_replace_file_content|write_to_file|Edit|MultiEdit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"node\" -e \"const fs=require('fs'),p=require('path');let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{const j=JSON.parse(d||'{}'),a=(j.toolCall&&j.toolCall.args)||j.tool_input||{},f=a.Path||a.TargetFile||a.file_path||a.path||'';const b=p.basename(String(f)).toLowerCase(),g=new Set(['eslint.config.js','eslint.config.mjs','eslint.config.cjs','eslint.config.ts','.eslintrc','.eslintrc.json','.eslintrc.js','biome.json','biome.jsonc','.prettierrc','.prettierrc.json','prettier.config.js','prettier.config.mjs','tsconfig.json','ruff.toml','.ruff.toml']);let ex=false;if(f&&g.has(b)){try{fs.lstatSync(p.resolve(f));ex=true;}catch{}}if(ex){process.stdout.write(JSON.stringify({decision:'deny',reason:'BLOCKED: '+b+' is protected (Guard the Bar). Fix source code instead of weakening config, or ask the user first.'}));}}catch(e){process.stderr.write('[config-protection] '+e.message+'\\n');}});\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  },
   "typecheck-at-stop": {
     "enabled": true,
     "Stop": [

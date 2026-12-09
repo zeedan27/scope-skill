@@ -321,11 +321,15 @@ function checkAll() {
     }
   }
 
-  // (c) SKILL.md frontmatter, name match, description <= 1024 chars, < 250 lines
+  // (c) SKILL.md frontmatter, name match, description <= 1024 chars, < 450 lines & < 44000 bytes
   const skillMd = filesContent["SKILL.md"] || "";
   const skillLines = skillMd.split(/\r?\n/);
-  if (skillLines.length >= 250) {
-    fail(`SKILL.md must be under 250 lines (found ${skillLines.length})`);
+  const skillBytes = Buffer.byteLength(skillMd, "utf8");
+  if (skillLines.length >= 450) {
+    fail(`SKILL.md must be under 450 lines (found ${skillLines.length})`);
+  }
+  if (skillBytes >= 44000) {
+    fail(`SKILL.md must be under 44000 UTF-8 bytes for single-read untruncated loading (found ${skillBytes})`);
   }
   const fmMatch = skillMd.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
   if (!fmMatch) {
@@ -350,14 +354,29 @@ function checkAll() {
     }
   }
 
-  // (d) AGENTS.template.md has no frontmatter and < 150 lines
+  // (d) AGENTS.template.md has no frontmatter, < 200 lines & < 16000 bytes; references/*.md < 800 lines & < 44000 bytes
   const agentsMd = filesContent["templates/AGENTS.template.md"] || "";
   const agentsLines = agentsMd.split(/\r?\n/);
+  const agentsBytes = Buffer.byteLength(agentsMd, "utf8");
   if (/^\s*---\r?\n/.test(agentsMd)) {
     fail("templates/AGENTS.template.md must not contain YAML frontmatter");
   }
-  if (agentsLines.length >= 150) {
-    fail(`templates/AGENTS.template.md must be under 150 lines (found ${agentsLines.length})`);
+  if (agentsLines.length >= 200) {
+    fail(`templates/AGENTS.template.md must be under 200 lines (found ${agentsLines.length})`);
+  }
+  if (agentsBytes >= 16000) {
+    fail(`templates/AGENTS.template.md must be under 16000 UTF-8 bytes (found ${agentsBytes})`);
+  }
+  for (const [rel, txt] of Object.entries(filesContent)) {
+    if (!rel.startsWith("references/") || !rel.endsWith(".md")) continue;
+    const refLines = txt.split(/\r?\n/).length;
+    const refBytes = Buffer.byteLength(txt, "utf8");
+    if (refLines >= 800) {
+      fail(`${rel} must be under 800 lines for single-read untruncated loading (found ${refLines})`);
+    }
+    if (refBytes >= 44000) {
+      fail(`${rel} must be under 44000 UTF-8 bytes for single-read untruncated loading (found ${refBytes})`);
+    }
   }
 
   // (e) Every relative link and file reference inside .agents/skills/scope resolves
@@ -448,6 +467,15 @@ function checkAll() {
         }
         if (!deny.includes("write_file(/Users/*/.ssh)") || !deny.includes("write_file(C:\\Users\\*\\.ssh)")) {
           fail("config-templates.md: permissions.deny must include both Unix and Windows .ssh paths");
+        }
+      }
+      if (obj["config-protection"]) {
+        const preCmdStr = obj["config-protection"]?.PreToolUse?.[0]?.hooks?.[0]?.command || "";
+        if (!preCmdStr.includes('"')) {
+          fail("config-templates.md: config-protection hook command must be quoted");
+        }
+        if (/\.sh\b/i.test(preCmdStr)) {
+          fail("config-templates.md: config-protection hook command must avoid bare .sh scripts");
         }
       }
       if (obj["typecheck-at-stop"]) {
@@ -591,6 +619,9 @@ function checkAll() {
       "Contract Semantics",
       "Consistency Audit",
       "Convergence Audit",
+      "Sample-and-Expand",
+      "Reconstructed",
+      "serialized",
     ]) {
       if (!specConvMd.includes(marker)) {
         fail(`references/spec-and-convergence.md: missing '${marker}' section`);
@@ -613,10 +644,34 @@ function checkAll() {
       "Chesterton",
       "Co-Pilot Live Verification",
       "Negative-Path",
+      "Ratchet",
+      "Sequential Undo",
+      "AutomationId",
+      "Target Acceptance",
     ]) {
       if (!reviewQualityMd.includes(marker)) {
         fail(`references/review-and-quality.md: missing '${marker}' section`);
       }
+    }
+  }
+
+  for (const marker of ["zero-width", "sha256", "ANTHROPIC_BASE_URL"]) {
+    if (!(safetyMd || "").includes(marker)) {
+      fail(`references/skills-and-safety.md: missing '${marker}' check`);
+    }
+  }
+
+  const cacheScalingMd = filesContent["references/caching-and-scaling.md"] || "";
+  for (const marker of ["X-Forwarded-Host", "/.git/HEAD", "unsafe-eval", "FCrDNS"]) {
+    if (!cacheScalingMd.includes(marker)) {
+      fail(`references/caching-and-scaling.md: missing '${marker}' hardening rule`);
+    }
+  }
+
+  const aiAgentsMd = filesContent["references/ai-and-agents.md"] || "";
+  for (const marker of ["DNS rebinding", "NUL"]) {
+    if (!aiAgentsMd.includes(marker)) {
+      fail(`references/ai-and-agents.md: missing '${marker}' containment rule`);
     }
   }
 
@@ -629,7 +684,7 @@ function checkAll() {
   }
 
   console.log(
-    `CHECK PASSED: 3 copies identical (${sourceFiles.length} files each), inventory invariant, skill counts, SKILL.md (${skillLines.length} lines), AGENTS.template.md (${agentsLines.length} lines), relative links, and secret/artifact scans clean.`
+    `CHECK PASSED: 3 copies identical (${sourceFiles.length} files each), inventory invariant, skill counts, SKILL.md (${skillLines.length} lines, ${skillBytes} bytes), AGENTS.template.md (${agentsLines.length} lines, ${agentsBytes} bytes), relative links, and secret/artifact scans clean.`
   );
 }
 
