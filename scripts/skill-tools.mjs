@@ -479,7 +479,7 @@ function checkAll() {
         }
       }
       if (obj["typecheck-at-stop"]) {
-        const cmdStr = obj["typecheck-at-stop"]?.Stop?.[0]?.hooks?.[0]?.command || "";
+        const cmdStr = obj["typecheck-at-stop"]?.Stop?.[0]?.command || obj["typecheck-at-stop"]?.Stop?.[0]?.hooks?.[0]?.command || "";
         if (!cmdStr.includes('"')) {
           fail("config-templates.md: hook command must be quoted");
         }

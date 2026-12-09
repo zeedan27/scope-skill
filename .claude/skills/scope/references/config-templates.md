@@ -63,7 +63,7 @@ File path: `<project>/.agents/hooks.json`
 
 Pair a `PreToolUse` `config-protection` guard with a `Stop`-time `typecheck-at-stop` hook:
 - **`config-protection` (`PreToolUse`):** Allows creating a brand-new linter, formatter, or typecheck config when initializing a project, but mechanically blocks editing an **already-existing** protected config (`eslint.config.*`, `.eslintrc*`, `biome.json*`, `.prettierrc*`, `prettier.config.*`, `tsconfig.json`, `ruff.toml`, `.ruff.toml`) so agents fix source code rather than weakening checks (owner approval required for legitimate config edits). Fails open with a `stderr` diagnostic on malformed JSON payloads.
-- **`typecheck-at-stop` (`Stop`):** Runs typechecks and linters upon task completion rather than after individual edits to avoid false stops during multi-file refactoring (projects with `check:fast` can run `"\"npm\" run check:fast"`). Require hook commands to be quoted and avoid bare `.sh` scripts so hooks run reliably on Windows and Unix:
+- **`typecheck-at-stop` (`Stop`):** Runs typechecks and linters upon task completion rather than after individual edits to avoid false stops during multi-file refactoring (projects with `check:fast` run `npm run -s check:fast`). In Antigravity, `Stop` uses a **flat** handler array (unlike Claude Code `.claude/settings.json`, which wraps `Stop` handlers in `[{"hooks": [...]}]`) and requires JSON `{"decision": "continue", "reason": "..."}` on `stdout` to trigger self-healing continuation when checks fail. Require hook commands to be quoted and avoid bare `.sh` scripts so hooks run reliably on Windows and Unix:
 
 ```json
 {
@@ -75,7 +75,7 @@ Pair a `PreToolUse` `config-protection` guard with a `Stop`-time `typecheck-at-s
         "hooks": [
           {
             "type": "command",
-            "command": "\"node\" -e \"const fs=require('fs'),p=require('path');let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{const j=JSON.parse(d||'{}'),a=(j.toolCall&&j.toolCall.args)||j.tool_input||{},f=a.Path||a.TargetFile||a.file_path||a.path||'';const b=p.basename(String(f)).toLowerCase(),g=new Set(['eslint.config.js','eslint.config.mjs','eslint.config.cjs','eslint.config.ts','.eslintrc','.eslintrc.json','.eslintrc.js','biome.json','biome.jsonc','.prettierrc','.prettierrc.json','prettier.config.js','prettier.config.mjs','tsconfig.json','ruff.toml','.ruff.toml']);let ex=false;if(f&&g.has(b)){try{fs.lstatSync(p.resolve(f));ex=true;}catch{}}if(ex){process.stdout.write(JSON.stringify({decision:'deny',reason:'BLOCKED: '+b+' is protected (Guard the Bar). Fix source code instead of weakening config, or ask the user first.'}));}}catch(e){process.stderr.write('[config-protection] '+e.message+'\\n');}});\"",
+            "command": "\"node\" -e \"const fs=require('fs'),p=require('path');let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{const j=JSON.parse(d||'{}'),a=(j.toolCall&&j.toolCall.args)||j.tool_input||{},f=a.Path||a.TargetFile||a.file_path||a.path||'';const b=p.basename(String(f)).toLowerCase(),g=new Set(['eslint.config.js','eslint.config.mjs','eslint.config.cjs','eslint.config.ts','.eslintrc','.eslintrc.json','.eslintrc.js','biome.json','biome.jsonc','.prettierrc','.prettierrc.json','prettier.config.js','prettier.config.mjs','tsconfig.json','ruff.toml','.ruff.toml']);let ex=false;if(f&&g.has(b)){try{fs.lstatSync(p.resolve(j.cwd||'..',String(f)));ex=true;}catch{}}process.stdout.write(JSON.stringify(ex?{decision:'deny',reason:'BLOCKED: '+b+' is protected (Guard the Bar). Fix source code instead of weakening config, or ask the user first.'}:{decision:'allow'}));}catch(e){process.stderr.write('[config-protection] '+e.message+'\\n');process.stdout.write('{}');}});\"",
             "timeout": 15
           }
         ]
@@ -86,9 +86,9 @@ Pair a `PreToolUse` `config-protection` guard with a `Stop`-time `typecheck-at-s
     "enabled": true,
     "Stop": [
       {
-        "hooks": [
-          { "type": "command", "command": "\"npx\" tsc --noEmit", "timeout": 60 }
-        ]
+        "type": "command",
+        "command": "\"node\" -e \"const fs=require('fs'),p=require('path'),cp=require('child_process');let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{const j=JSON.parse(d||'{}');if(j.continuationActive||(j.terminationReason&&j.terminationReason!=='NO_TOOL_CALL')){process.stdout.write(JSON.stringify({decision:'stop'}));return;}const r=j.cwd||p.resolve('..'),pj=p.join(r,'package.json');let c='';if(fs.existsSync(pj)){const s=(JSON.parse(fs.readFileSync(pj,'utf8')).scripts)||{};if(s['check:fast'])c='npm run -s check:fast';}if(!c&&fs.existsSync(p.join(r,'tsconfig.json')))c='npx tsc --noEmit';if(c){try{cp.execSync(c,{cwd:r,stdio:'pipe',encoding:'utf8'});}catch(ce){const m=((ce.stdout||'')+'\\n'+(ce.stderr||ce.message||'')).trim().slice(0,1500);process.stdout.write(JSON.stringify({decision:'continue',reason:'typecheck-at-stop failed:\\n'+m}));return;}}process.stdout.write(JSON.stringify({decision:'stop'}));}catch(e){process.stderr.write('[typecheck-at-stop] '+e.message+'\\n');process.stdout.write(JSON.stringify({decision:'stop'}));}});\"",
+        "timeout": 60
       }
     ]
   }

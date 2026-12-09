@@ -37,6 +37,7 @@ These ship with the agent runtime and do not count toward the skill limit.
 | `/grill-me` | Conduct structured functional & system discovery interviews | 1A |
 | `/plan` | Produce a step-by-step plan before execution | 1A, 1B (and per phase) |
 | `/browser` | Isolated browser for recon, viewport/console checks, and staging smoke tests | 1B, 3, 4, 5 |
+| `/boost` | Escalate complex concurrency, race-condition, or algorithmic bugs when the Three-Strike Breaker trips | 3, Track B |
 | `/learn` | Persist session learnings and project adjustments | 5 |
 
 ### 2b. Universal Core Skills
