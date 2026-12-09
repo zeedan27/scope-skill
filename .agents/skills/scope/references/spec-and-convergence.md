@@ -27,9 +27,9 @@ During Subphase 1A (and Track A Delta 1A), run a structured ambiguity scan befor
 |---|---|
 | **1. Functional Scope & Non-Goals** | Primary user goals, measurable outcomes, explicit out-of-scope items, and role/permission boundaries. |
 | **2. Domain & Data Lifecycle** | Entities, identity/uniqueness invariants, state transitions, retention/deletion rules, and expected scale. |
-| **3. Interaction & UX Flows** | Critical user journeys, 5 UI states (loading, empty, success, partial error, fatal error), accessibility, and i18n rules. |
+| **3. Interaction & UX Flows** | Target runtime surface (`web` vs. `native desktop/mobile/CLI/daemon`), critical user journeys, 5 UI states (loading, empty, success, partial error, fatal error), multi-monitor/DPI/overlay behavior, global hotkeys, accessibility, and i18n rules. |
 | **4. Non-Functional & Quotas** | Latency/throughput targets, durability, host ToS/sleep limits, and quota-exhaustion behavior. |
-| **5. Integrations & Failures** | Auth handshakes, timeouts, retries, rate limits, webhook replay/loop guards, and fallback behavior. |
+| **5. Integrations & Failures** | Auth handshakes, timeouts, retries, rate limits, webhook replay/loop guards, native IPC, OS/hardware stream startup transients (e.g., benign initial audio buffer underruns), sandbox-unreachable boundaries requiring **Co-Pilot Live Verification**, and fallback behavior. |
 | **6. Edge Cases & Abuse** | Double-submit/concurrency races, self-role elevation, malformed inputs, and AI spend/refusal bounds. |
 
 ### Bounded Clarification & Inline Markers
@@ -79,7 +79,7 @@ Audit the live codebase (`src/`, `tools/`, `tests/`, migrations) against `AGENTS
 
 ### Gap Classification
 - `missing`: Unbuilt requirement, constrained field, RLS policy, threat mitigation, contract guarantee, or UI screen.
-- `partial`: Happy path exists, but boundary validation, error/empty states, edge-case behavior, or visual-slot fidelity are incomplete (classify plain text-only card grids or static placeholders where `DESIGN.md` or the direction contract promised live product UI, interactive diagrams, or dealt interactive/motion moments as `partial`/`missing`, never as passing).
+- `partial`: Happy path exists, but boundary validation, error/empty states, edge-case behavior, or visual-slot fidelity are incomplete (classify plain text-only card grids or static placeholders where `DESIGN.md` or the direction contract promised live product UI, interactive diagrams, or dealt interactive/motion moments as `partial`/`missing`, never as passing). Native desktop, mobile, CLI, IPC, or OS/hardware requirements verified *only* against a browser/Vite WebView mock or synthetic unit-test stub (without booting the compiled runtime or scheduling/completing the **Co-Pilot Live Verification** checklist) must also be classified as `partial`, never passing.
 - `contradicts`: Implementation violates `AGENTS.md` (always `CRITICAL`), `architecture/schemas.md`, `DESIGN.md`, or locked business rules—including raw internal engineering/spec jargon (internal route patterns like _/drop/[token]_, policy predicates like `Block > Allow`, internal TTLs, or security/schema jargon) leaking into public Persuade/marketing headlines or primary CTAs instead of staying in Privacy, Terms, or Docs.
 - `unrequested`: Unapproved behavior or scope creep outside the locked blueprint.
 

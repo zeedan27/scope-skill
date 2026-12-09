@@ -554,6 +554,7 @@ function checkAll() {
     "references/spec-and-convergence.md",
     "references/review-and-quality.md",
     "Guard the Bar",
+    "Co-Pilot Live Verification",
     "NEEDS CLARIFICATION",
     "Consistency Audit",
     "Convergence Audit",
@@ -575,6 +576,9 @@ function checkAll() {
   }
   if (!agentsMd.includes("Guard the Bar")) {
     fail("templates/AGENTS.template.md: missing 'Guard the Bar' rule");
+  }
+  if (!agentsMd.includes("Co-Pilot Live Verification")) {
+    fail("templates/AGENTS.template.md: missing 'Co-Pilot Live Verification' rule");
   }
 
   const specConvMd = filesContent["references/spec-and-convergence.md"];
@@ -607,6 +611,8 @@ function checkAll() {
       "Refute",
       "Interdiff",
       "Chesterton",
+      "Co-Pilot Live Verification",
+      "Negative-Path",
     ]) {
       if (!reviewQualityMd.includes(marker)) {
         fail(`references/review-and-quality.md: missing '${marker}' section`);

@@ -1,7 +1,7 @@
 # SCOPE Framework (`scope`)
 
 > **S.C.O.P.E.** — Specification · Connections · Organization · Polish · Execution  
-> An open-source, deterministic engineering protocol and agent skill for vibecoding, full-stack application development, and autonomous software delivery. Compatible with **Google Antigravity** and **Claude Code**.
+> An open-source, deterministic engineering protocol and agent skill for vibecoding, web, desktop, mobile, CLI, and full-stack application development, and autonomous software delivery. Compatible with **Google Antigravity** and **Claude Code**.
 
 ---
 
@@ -27,7 +27,7 @@ The **S.C.O.P.E. Framework** turns probabilistic LLMs into reliable, determinist
 2. **Connections** *(formerly Link)*: Credential posture, sandboxed handshakes, read-only MCP verification, environment validation, and preview/branch side-effect isolation.
 3. **Organization** *(formerly Architect)*: 3-layer engineering build (Architecture SOPs → Navigation → Deterministic Tools). Read-only pre-build Consistency Audit across law docs and `task_plan.md`, lockfile/installed-source-first API grounding, seam-first testing, vertical feature slices executed in `1–2`-slice batches with Guard-the-Bar anti-gaming checks and adversarial read-only code review, immediate per-slice `task_plan.md`/`progress.md` flushes for clean fresh-chat handoffs, runtime AI tool/spend-cap boundaries when AI is in scope, and an append-only Convergence Audit against locked intent before the Phase 3 Checkpoint.
 4. **Polish** *(formerly Stylize)*: Anti-spec-speak copy & payload formatting, Primary Visual-World Owner real finish gate on rendered captures (`impeccable-finish-reviewer`/`impeccable-documenter`, `taste-skill` `gate.mjs`, or `awwwards`/`jury`), UI accessibility audit (WCAG 2.1 AA), state completeness (Loading, Empty, Error), public SEO/compliance/i18n freeze checks, and zero leaked secrets.
-5. **Execution** *(formerly Trigger)*: Automated Gate 2 production readiness checklist (canonical `check` in SHA-pinned CI, HTTP security headers, field-level RLS, Expand-and-Contract DB migrations, post-deploy rollback validity, multi-role `/browser` smoke flows, AI baseline/refusal evals, final adversarial review), Git-driven deployment, CDN/cache optimization, and operational runbooks.
+5. **Execution** *(formerly Trigger)*: Automated Gate 2 production readiness checklist (canonical `check` in SHA-pinned CI, HTTP security headers, field-level RLS, Expand-and-Contract DB migrations, post-deploy rollback validity, runtime-matched smoke tests—`/browser` for web or booted compiled binary + **Co-Pilot Live Verification** for desktop/mobile/CLI/OS—live negative-path UI + log proof, AI baseline/refusal evals, final adversarial review), Git-driven deployment, CDN/cache optimization, and operational runbooks.
 
 ### Post-Launch Continuation (`Cycle N+1`):
 Once v1 ships (`AGENTS.md` + `architecture/schemas.md` exist), `/scope` skips Phase 0, checks `Deferred` revisit triggers in `findings.md`, archives completed `task_plan.md` / verbose `progress.md` logs to `architecture/archive/`, and routes ongoing work into one of three tracks:
@@ -138,7 +138,7 @@ skills/scope/
 └── references/
     ├── stack-matrix.md               # The 12 infrastructure layers & tier standards
     ├── spec-and-convergence.md       # Viability triage, ambiguity/spec quality, contracts, consistency & convergence audits
-    ├── review-and-quality.md         # Adversarial read-only review, Guard the Bar, seam testing & Chesterton's Fence
+    ├── review-and-quality.md         # Adversarial read-only review, Guard the Bar, seam testing, Chesterton's Fence & Co-Pilot Live Verification
     ├── skills-and-safety.md          # Built-ins, skill & MCP inventory, packs & vetting
     ├── config-templates.md           # Permissions, hooks, MCP configs & UI rules
     ├── caching-and-scaling.md        # Cache & HTTP security headers, Redis, probes & scaling

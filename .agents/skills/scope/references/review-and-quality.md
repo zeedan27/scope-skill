@@ -20,7 +20,7 @@ Consult this reference during **Phase 3 (Organization)**, **Post-Launch Track B 
 - **Lockfile & Installed-Source-First Verification:** Before calling `context7` or web docs for any library, SDK, or framework API, check the exact resolved version in the lockfile (`package-lock.json`, `pnpm-lock.yaml`, `uv.lock`, `Cargo.lock`, `go.mod`), inspect installed types/source (`node_modules/<pkg>`, `.venv/`, module cache), and trace every config override layer (code default vs. `.env`, platform config, deploy overrides). Never invent a method, option, or config key from memory; tag unchecked items `UNVERIFIED:` and verify or ask.
 - **Seam-First Testing Ladder (T1+):**
   - *Rung 1 — Seam with Real Collaborators (Default):* Test public boundaries (route handlers, service entrypoints, queue workers, DB/RLS queries) with real internal collaborators and lightweight fakes (in-memory stores, injected clocks) *only* at process edges (network, third-party APIs, clock). Never mock your own internal classes or plain data objects.
-  - *Rung 2 — Running Environment as Evidence:* Verify rendered CSS, real runtime config, auth/session cookies, and multi-role flows in `/browser` or Playwright; pin any browser-discovered bug afterward with the cheapest deterministic Rung 1/3 test.
+  - *Rung 2 — Running Environment as Evidence:* Match the real target runtime—verify rendered CSS, real runtime config, auth/session cookies, and multi-role flows in `/browser` or Playwright for web apps, **or boot the real compiled binary/package/emulator** (with real IPC and OS hooks—never a Vite/WebView browser preview mock) for desktop, mobile, CLI, and daemon apps; pin any runtime-discovered bug afterward with the cheapest deterministic Rung 1/3 test.
   - *Rung 3 — Pure Unit Tests:* Reserve isolated unit tests for pure logic with dense edge cases (pricing/tax math, parsers, state machines, backoff/TTL schedules).
 - **Honest Test Rules:**
   - Name the **real production failure** each test catches; drop change-detector tests that only fail when private internals move.
@@ -56,6 +56,7 @@ When dispatching `requesting-code-review` on a completed slice or pre-Gate 2 dif
 - **Swallowed errors:** Empty catches, silent fallback defaults masking unexpected failures, or rethrown/logged errors dropping the original `cause`.
 - **Boundary & state drift:** Vendor SDK or raw storage types leaking across public/domain interfaces; client and server both optimistically owning the same UI state where late events race; persisted data from older versions read without schema parsing.
 - **Scale & concurrency cliffs:** N+1 queries or unbatched calls fine at `1` and failing at realistic `N`; unbounded retry storms; process-local memory locks or rate-limit counters used across horizontally scaled instances.
+- **Native IPC, hardware transients & silent zero-capture:** WebView/dev-server mocks masking broken native IPC; OS/audio/device stream callbacks treating benign startup transients (e.g., initial WASAPI/CoreAudio `Xrun` buffer underruns during mic warm-up) as fatal stream aborts or silently recording `0 bytes` / `0 ms`; user-facing runtime failures failing silently without writing to the live application log.
 
 ---
 
@@ -70,5 +71,14 @@ When dispatching `requesting-code-review` on a completed slice or pre-Gate 2 dif
 - Scope simplification strictly to code touched by the slice (park unrelated observations in `findings.md` under `## Backlog (Future Cycles)`).
 - **Chesterton's Fence:** Inspect `git log -p` / `git blame` and `architecture/` SOPs/ADRs before removing unfamiliar guards, timeouts, fallback branches, or comments.
 - **Subtract Before Adding & Zero-Test-Edit Rule:** Delete dead branches and unused knobs inside the slice before adding new complexity; behavior-preserving refactors must pass existing tests **without editing test assertions**.
+
+---
+
+## 8. Live Compiled-App & Co-Pilot Hardware/OS Acceptance Gate
+- **Compiled Binary Rule (No WebView-Mock Substitution):** Browser harnesses against a Vite/dev URL test frontend rendering only—they never substitute for booting the **compiled binary/bundle** (e.g., `tauri build` binary, packaged Electron/mobile build, compiled CLI/daemon) with real IPC, native permissions, and live provider calls.
+- **Agent-Verifiable vs. Co-Pilot Live Verification Split:** Isolated agent terminals cannot speak into microphones, press OS-level global hotkeys, move physical cursors across monitors, or view OS window-affinity/overlay compositing. For every OS, hardware, or sandbox-unreachable boundary (audio capture, global input hooks, multi-monitor overlays, keychain, native permissions, external devices), create an explicit **Co-Pilot Live Verification Checklist** in `task_plan.md` / `progress.md`:
+  `Boundary | User Action on Compiled App | Expected UI/OS Behavior | Live Log / Telemetry / Local Bridge Evidence Inspected by Agent`
+  Pause and have the user trigger the real physical/OS actions on the compiled app while the agent inspects the **live on-disk log file, telemetry stream, or local diagnostic bridge** (confirming non-zero capture durations/payload sizes and real IPC/provider completions). Any unexecuted or mocked-only native/hardware flow blocks Gate 2.
+- **Live End-to-End Negative-Path Observability Proof:** A synthetic unit test on a logger module never proves runtime wiring. Trigger at least **one real user-facing runtime failure path end-to-end** in the booted compiled/staging app (e.g., invalid credential, rejected provider request, unavailable device, malformed input) and verify that **(a)** the UI/CLI renders an explicit, actionable error state (never a silent no-op) **and (b)** the **live application log/telemetry sink** records the correlated structured error entry with its `cause` (secrets redacted).
 
 *Adapted in part from MIT-licensed engineering review, testing, and quality-constraint patterns in `georgewangyu/GeorgeCodingAgent` and its upstream MIT sources.*
