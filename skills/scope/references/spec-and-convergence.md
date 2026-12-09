@@ -50,9 +50,9 @@ Before confirming the Phase 1A Checkpoint, audit the *requirements themselves* (
 
 A payload schema alone does not define an interface contract. For T1+ APIs, webhooks, background queues, CLIs, and cross-service boundaries (skip for pure T0 prototypes), document these observable obligations in `architecture/schemas.md`:
 1. **Authoritative Owner & Consumers:** Name the single authoritative owner for each boundary; consumers reference or pin agreed contract versions and never invent unagreed provider behavior.
-2. **Idempotency, Retry & Timeout Semantics:** Specify idempotency keys or event deduplication rules, request timeout budgets, and safe behavior under duplicate delivery.
+2. **Idempotency, Retry & Timeout Semantics:** Model every remote call with three outcomes (`success`, `failure`, `unknown`—a timeout is `unknown`, never guaranteed failure); specify atomic idempotency keys (failing loudly on payload mismatch) or explicit unsafe-to-retry documentation, request timeout budgets, and overload/backpressure signaling (HTTP 429 + `Retry-After`, bounded queue, or load shedding).
 3. **Ordering & State-Transition Guarantees:** Define stale/out-of-order event handling and the invariant that failed mutations leave prior valid state intact.
-4. **Compatibility & Rollout Order:** Prefer additive, backward-compatible changes; deploy provider support before enabling dependent consumer behavior, and verify rollback compatibility for persisted state.
+4. **Compatibility, Stored Data & Observability Contracts:** Old and new code run together during rollouts and rollbacks—prefer additive, backward-compatible changes, ship new flags/config keys defaulting to current behavior before flipping them, and parse **persisted, cached, or queued data written by older versions** like untrusted external input on read. Use **Expand-and-Contract** for destructive live DB changes (additive nullable first; drop/rename in a later deploy) so rollback binaries remain runnable against post-deploy data, and treat **metric names, structured log event names, and error codes** read by alerts or dashboards as contracts (check readers before renaming or changing semantics).
 
 ---
 
@@ -64,6 +64,7 @@ Run this **strictly read-only** audit after expanding Phase 3 Vertical Feature S
 2. **Requirement, Schema, Threat & Screen Coverage (`HIGH`):** Verify every locked requirement and T1+ threat mitigation in `findings.md`, every entity/constrained field/RLS rule/contract guarantee in `architecture/schemas.md`, and every UI screen in `DESIGN.md`/`task_plan.md` maps to `>= 1` Phase 3 slice.
 3. **Cross-Artifact Drift (`HIGH` / `MEDIUM`):** Confirm entity/field names, types, roles, routes, and chosen libraries match across all law documents and `task_plan.md`, with zero leftover `[NEEDS CLARIFICATION]` markers.
 4. **Unmapped Slices (`MEDIUM`):** Flag tasks in `task_plan.md` that trace to no requirement, layer standard, or SOP (unrequested gold-plating).
+5. **Cross-Slice Seam Contracts & Blocking Edges (`HIGH` for multi-slice builds):** Confirm `task_plan.md` records cross-slice seam invariants and `Consumes / Produces` interfaces for dependent slices (preventing parallel duplicate seams across slices or subagents), and distinguishes *merge blockers* from *environment-deploy blockers*.
 
 Log the compact audit summary in `progress.md`. Resolve all `CRITICAL` and `HIGH` plan gaps in `task_plan.md` (or ask the user on intent conflicts) before starting Slice 1.
 

@@ -17,7 +17,7 @@ File path: `~/.gemini/antigravity-cli/settings.json` (or platform equivalent)
       "command(git status)",
       "command(git diff)",
       "command(git log)",
-      "command(regex:npm run (build|lint|test|typecheck))",
+      "command(regex:npm run (build|lint|test|typecheck|check|check:fast))",
       "execute_url(localhost)"
     ],
     "deny": [
@@ -25,6 +25,10 @@ File path: `~/.gemini/antigravity-cli/settings.json` (or platform equivalent)
       "command(sudo)",
       "command(regex:curl .*)",
       "command(regex:.*(terraform destroy|pulumi destroy|railway delete|fly apps destroy).*)",
+      "command(regex:git add (-A|--all|\\.))",
+      "command(regex:git push .*(--force|-f).*)",
+      "command(regex:git reset --hard.*)",
+      "command(regex:git clean -f.*)",
       "read_file(.env)",
       "read_file(.env.local)",
       "write_file(.env)",
@@ -49,10 +53,10 @@ File path: `~/.gemini/antigravity-cli/settings.json` (or platform equivalent)
 
 ---
 
-## 2. Project Hooks
+## 2. Project Hooks & Canonical `check` Script
 File path: `<project>/.agents/hooks.json`
 
-Execute typechecks and linters upon task completion rather than after individual edits to avoid false stops during multi-file refactoring. Require hook commands to be quoted and avoid bare `.sh` hook commands so hooks run reliably on Windows and Unix:
+Execute typechecks and linters upon task completion rather than after individual edits to avoid false stops during multi-file refactoring. Projects with a unified `check:fast` script can run `"\"npm\" run check:fast"` here. Require hook commands to be quoted and avoid bare `.sh` hook commands so hooks run reliably on Windows and Unix:
 
 ```json
 {
@@ -69,23 +73,46 @@ Execute typechecks and linters upon task completion rather than after individual
 }
 ```
 
+Standardize one `check` entrypoint in `package.json` (ordered fast-to-slow) so local hooks (`check:fast`) and required CI (`check`) never drift:
+
+```json
+{
+  "scripts": {
+    "check:fast": "prettier --check . && eslint . && tsc --noEmit",
+    "check": "npm run check:fast && npm test && npm run build"
+  }
+}
+```
+
 ---
 
-## 3. Secret Scanning Configuration
-Enforce secret detection locally and in CI pipelines using tools such as `gitleaks`.
+## 3. Secret Scanning & Required CI Configuration
+Enforce secret detection and the canonical `check` gate locally and in CI pipelines. Pin third-party GitHub Actions by full 40-character commit SHA (let Dependabot/Renovate bump pins) and keep `permissions: contents: read` at the workflow root:
 
-Add a pre-commit check or CI job:
 ```yaml
-name: Secret Scan
-on: [push, pull_request]
+name: Check & Secret Scan
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+      - run: npm ci && npm run check
   gitleaks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
         with:
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
 ```
 
 ---

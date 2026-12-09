@@ -22,7 +22,7 @@ The S.C.O.P.E. framework governs the **lifecycle process** (phase boundaries, ch
 ---
 
 ## 2. Skill Inventory
-Every skill, slash command, and MCP server referenced by `SKILL.md`, `templates/AGENTS.template.md`, `references/stack-matrix.md`, `references/spec-and-convergence.md`, `references/ai-and-agents.md`, `references/recon.md`, `references/caching-and-scaling.md`, or `references/config-templates.md` is inventoried here (Sections 2–4).
+Every skill, slash command, and MCP server referenced by `SKILL.md`, `templates/AGENTS.template.md`, `references/stack-matrix.md`, `references/spec-and-convergence.md`, `references/review-and-quality.md`, `references/ai-and-agents.md`, `references/recon.md`, `references/caching-and-scaling.md`, or `references/config-templates.md` is inventoried here (Sections 2–4).
 
 - **Slash commands (`/name`):** Built-in UI/CLI shortcuts (Section 2a).
 - **Skills (`name`):** `SKILL.md` packages (Sections 2b–2d and Section 4). Activate them by calling `read_file` on `<skill-dir>/SKILL.md` (under `<skills>`, `.agents/skills/`, `.claude/skills/`, `~/.gemini/config/skills/`, or `~/.claude/skills/`), never by treating them as `/slash-commands`.
@@ -45,8 +45,8 @@ These ship with the agent runtime and do not count toward the skill limit.
 | `scope` | The overarching lifecycle and gating protocol | All | `npx skills add zeedan27/scope-skill --skill scope` |
 | `verification-before-completion` | Require fresh test proof before claiming completion | 3, all slices | `npx skills add obra/superpowers --skill verification-before-completion` |
 | `systematic-debugging` | Multi-phase root-cause investigation; powers self-annealing and Track B bugfixes | 3, 5, Track B (on errors) | `npx skills add obra/superpowers --skill systematic-debugging` |
-| `test-driven-development` | Write failing test first (red → green → refactor) before production code (skip for T0 throwaways) | 3, Track B, all slices | `npx skills add obra/superpowers --skill test-driven-development` |
-| `requesting-code-review` | Dispatch a fresh-context code reviewer against requirements and plan | 3, 5 (pre-merge / Gate 2) | `npx skills add obra/superpowers --skill requesting-code-review` |
+| `test-driven-development` | Write failing test first (red → green → refactor) paired with `references/review-and-quality.md` (seam-first real-collaborator ladder, literal expected values, real failure named; skip for T0 throwaways) | 3, Track B, all slices | `npx skills add obra/superpowers --skill test-driven-development` |
+| `requesting-code-review` | Dispatch a fresh-context, read-only adversarial reviewer paired with `references/review-and-quality.md` (contract+diff only, Guard-the-Bar checks, blind pass on one-way doors, 3-round interdiff cap) | 3, 5 (pre-merge / Gate 2) | `npx skills add obra/superpowers --skill requesting-code-review` |
 
 ### 2c. Frontend & UI Skills — Design Skill Index (Conditional — UI projects only)
 | Skill | Role & Condition | Job (Best For / Avoid When & Finish Gate) | Phase | Source / Install Command |
@@ -146,7 +146,7 @@ Install only the specific skill required for your chosen stack; avoid mass insta
 ## 6. Vetting Checklist for External Capabilities
 Before installing any new agent skill, package, or MCP server:
 1. **Provenance:** Verify official vendor backing or active, reputable open-source maintainers. Check open security issues.
-2. **Code Audit:** Inspect `SKILL.md`, hooks, and associated scripts. Flag arbitrary network requests, file-upload handlers, `git add .`, always-on `SessionStart` hooks (which run in unrelated projects or touch CWD `.env`), personal browser-cookie or Keychain harvesting, unconsented writes outside the workspace, or MCP auto-approval settings.
+2. **Code Audit:** Inspect `SKILL.md`, hooks, and associated scripts. Flag arbitrary network requests, default-on telemetry beacons (`SessionStart` / `PreToolUse` / prompt-expansion telemetry hooks), file-upload handlers, `git add .`, always-on `SessionStart` hooks (which run in unrelated projects or touch CWD `.env`), personal browser-cookie or Keychain harvesting, unconsented writes outside the workspace, or MCP auto-approval settings.
 3. **Execution Purity:** Reject skills that download instructions dynamically at runtime without pinning.
 4. **Pinning:** `npx`, `uvx`, `go install`, and Docker images must use exact pinned versions, never `@latest` or an untagged image. The exception is remote HTTP MCP servers (for example `context7`), which cannot be version-pinned. For those: use only the official vendor endpoint, put no keys in the committed workspace config, and restrict tools with `enabledTools`/`disabledTools` where possible.
 5. **License & Size:** Confirm OSI-compliant licensing; verify `SKILL.md` is concise (< 500 lines).

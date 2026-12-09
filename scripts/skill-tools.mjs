@@ -552,6 +552,8 @@ function checkAll() {
     "Track B: Fast-Path Anneal",
     "Track C: Refinement Loop",
     "references/spec-and-convergence.md",
+    "references/review-and-quality.md",
+    "Guard the Bar",
     "NEEDS CLARIFICATION",
     "Consistency Audit",
     "Convergence Audit",
@@ -571,6 +573,9 @@ function checkAll() {
   if (!agentsMd.includes("Convergence Audit")) {
     fail("templates/AGENTS.template.md: missing 'Convergence Audit' rule");
   }
+  if (!agentsMd.includes("Guard the Bar")) {
+    fail("templates/AGENTS.template.md: missing 'Guard the Bar' rule");
+  }
 
   const specConvMd = filesContent["references/spec-and-convergence.md"];
   if (!specConvMd) {
@@ -585,6 +590,26 @@ function checkAll() {
     ]) {
       if (!specConvMd.includes(marker)) {
         fail(`references/spec-and-convergence.md: missing '${marker}' section`);
+      }
+    }
+  }
+
+  const reviewQualityMd = filesContent["references/review-and-quality.md"];
+  if (!reviewQualityMd) {
+    fail("Missing references/review-and-quality.md");
+  } else {
+    for (const marker of [
+      "Guard the Bar",
+      "Seam",
+      "Adversarial",
+      "Falsification",
+      "Impact Radius",
+      "Refute",
+      "Interdiff",
+      "Chesterton",
+    ]) {
+      if (!reviewQualityMd.includes(marker)) {
+        fail(`references/review-and-quality.md: missing '${marker}' section`);
       }
     }
   }
