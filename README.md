@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/scope-banner.png" alt="SCOPE Framework" width="960" />
+</p>
+
 # SCOPE Framework (`scope`)
 
 > **S.C.O.P.E.** — Specification · Connections · Organization · Polish · Execution  
